@@ -3,11 +3,13 @@ package ru.project.myBloc.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.web.server.ResponseStatusException;
 import ru.project.myBloc.dto.CommentDto;
 import ru.project.myBloc.model.Comment;
+import ru.project.myBloc.model.Post;
 import ru.project.myBloc.repository.CommentRepository;
 
 import java.util.List;
@@ -17,27 +19,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
-@SpringJUnitConfig(classes = TestConfig.class)
-public class CommentServiceBeanTest {
 
-    @Autowired
-    private CommentRepository commentRepository;
-    @Autowired
-    private PostService postService;
+public class CommentServiceBeanTest extends ServiceBaseTest {
+
     @Autowired
     private CommentServiceBean commentService;
-
-    @BeforeEach
-    void resetMocks() {
-        reset(commentRepository, postService);
-    }
 
     @Test
     void getCommentsByPostId_returnsMappedListWhenPostExists() {
         Comment c1 = Comment.builder().id(1L).text("Первый комментарий").postId(10L).build();
         Comment c2 = Comment.builder().id(2L).text("Второй комментарий").postId(10L).build();
 
-        doNothing().when(postService).checkPostExists(10L);
+        when(postRepository.findById(10L)).thenReturn(Optional.of(new Post()));
         when(commentRepository.findAllByPostId(10L)).thenReturn(List.of(c1, c2));
 
         List<CommentDto> result = commentService.getCommentsByPostId(10L);
@@ -51,8 +44,7 @@ public class CommentServiceBeanTest {
 
     @Test
     void getCommentsByPostId_throwsNotFoundWhenPostMissing() {
-        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Пост не найден"))
-                .when(postService).checkPostExists(999L);
+        when(postRepository.findById(999L)).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class, () -> commentService.getCommentsByPostId(999L)
@@ -67,7 +59,7 @@ public class CommentServiceBeanTest {
     @Test
     void getCommentById_returnsDtoWhenFound() {
         Comment comment = Comment.builder().id(2L).text("Текст комментария").postId(10L).build();
-        doNothing().when(postService).checkPostExists(10L);
+        when(postRepository.findById(10L)).thenReturn(Optional.of(new Post()));
         when(commentRepository.findByIdAndPostId(2L, 10L)).thenReturn(Optional.of(comment));
 
         CommentDto result = commentService.getCommentById(10L, 2L);
@@ -79,7 +71,7 @@ public class CommentServiceBeanTest {
 
     @Test
     void createComment_savesAndReturnsDto() {
-        doNothing().when(postService).checkPostExists(10L);
+        when(postRepository.findById(10L)).thenReturn(Optional.of(new Post()));
         when(commentRepository.save(any(Comment.class))).thenAnswer(invocation -> {
             Comment toSave = invocation.getArgument(0);
             toSave.setId(5L);
@@ -100,7 +92,7 @@ public class CommentServiceBeanTest {
     @Test
     void updateComment_updatesTextAndSaves() {
         Comment existing = Comment.builder().id(2L).text("Старый текст").postId(10L).build();
-        doNothing().when(postService).checkPostExists(10L);
+        when(postRepository.findById(10L)).thenReturn(Optional.of(new Post()));
         when(commentRepository.findByIdAndPostId(2L, 10L)).thenReturn(Optional.of(existing));
 
         CommentDto request = new CommentDto();
@@ -116,7 +108,7 @@ public class CommentServiceBeanTest {
 
     @Test
     void deleteComment_throwsNotFoundWhenCommentMissing() {
-        doNothing().when(postService).checkPostExists(10L);
+        when(postRepository.findById(10L)).thenReturn(Optional.of(new Post()));
         when(commentRepository.findByIdAndPostId(999L, 10L)).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(

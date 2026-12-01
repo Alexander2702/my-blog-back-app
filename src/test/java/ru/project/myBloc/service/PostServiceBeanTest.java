@@ -3,6 +3,7 @@ package ru.project.myBloc.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -20,18 +21,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-@SpringJUnitConfig(classes = TestConfig.class)
-public class PostServiceBeanTest {
-    @Autowired
-    private PostRepository postRepository;
+
+public class PostServiceBeanTest extends ServiceBaseTest {
 
     @Autowired
     private PostServiceBean postService;
-
-    @BeforeEach
-    void resetMocks() {
-        reset(postRepository);
-    }
 
     @Test
     void getPosts_parsesSearchAndTruncatesLongText() {
