@@ -7,8 +7,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-@EnableWebMvc
-@ComponentScan(basePackages = {"ru.project.myBloc"})
 public class WebConfig implements WebMvcConfigurer {
 
     @Override
